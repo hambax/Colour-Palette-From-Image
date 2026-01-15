@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Colour Palette Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F5F5F0;
+      min-height: 100vh;
+      color: #1a1a1a;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    header {
+      margin-bottom: 60px;
+      border-bottom: 8px solid #1a1a1a;
+      padding-bottom: 30px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 900;
+      line-height: 0.95;
+      text-transform: uppercase;
+      letter-spacing: -3px;
+    }
+
+    h1 span {
+      display: block;
+      color: #E63946;
+    }
+
+    .subtitle {
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      margin-top: 20px;
+      color: #666;
+    }
+
+    .upload-section {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      margin-bottom: 60px;
+    }
+
+    @media (min-width: 768px) {
+      .upload-section {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .upload-box {
+      background: #1a1a1a;
+      color: #F5F5F0;
+      padding: 40px;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .upload-box:hover {
+      background: #E63946;
+    }
+
+    .upload-box.has-image {
+      padding: 20px;
+    }
+
+    .upload-box input {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+    }
+
+    .upload-label {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .upload-hint {
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-top: 15px;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .preview-image {
+      max-width: 100%;
+      max-height: 260px;
+      object-fit: contain;
+      display: none;
+    }
+
+    .upload-box.has-image .upload-label,
+    .upload-box.has-image .upload-hint {
+      display: none;
+    }
+
+    .upload-box.has-image .preview-image {
+      display: block;
+    }
+
+    .controls {
+      background: #FFD166;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .control-group {
+      margin-bottom: 30px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+      display: block;
+    }
+
+    .range-container {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: #1a1a1a;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      background: #E63946;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 30px;
+      height: 30px;
+      background: #E63946;
+      cursor: pointer;
+      border: none;
+    }
+
+    .range-value {
+      font-family: 'Inter', sans-serif;
+      font-size: 2rem;
+      font-weight: 900;
+      min-width: 60px;
+      text-align: right;
+    }
+
+    .generate-btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      background: #1a1a1a;
+      color: #F5F5F0;
+      border: none;
+      padding: 20px 40px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .generate-btn:hover {
+      background: #E63946;
+    }
+
+    .generate-btn:disabled {
+      background: #999;
+      cursor: not-allowed;
+    }
+
+    .palette-section {
+      margin-top: 60px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+      margin-bottom: 30px;
+      border-bottom: 4px solid #1a1a1a;
+      padding-bottom: 15px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .section-number {
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #E63946;
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0;
+    }
+
+    .color-swatch {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 15px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      position: relative;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.05);
+      z-index: 10;
+    }
+
+    .color-hex {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 8px 10px;
+      background: rgba(255,255,255,0.9);
+      color: #1a1a1a;
+    }
+
+    .color-swatch.dark .color-hex {
+      background: rgba(0,0,0,0.8);
+      color: #F5F5F0;
+    }
+
+    .copied-toast {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1a1a1a;
+      color: #F5F5F0;
+      padding: 20px 40px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      transition: transform 0.3s ease;
+      z-index: 1000;
+    }
+
+    .copied-toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 80px 40px;
+      background: #eee;
+    }
+
+    .empty-state p {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: #999;
+    }
+
+    canvas {
+      display: none;
+    }
+
+    footer {
+      margin-top: 80px;
+      padding-top: 30px;
+      border-top: 4px solid #1a1a1a;
+      text-align: center;
+    }
+
+    footer p {
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Colour<span>Palette</span></h1>
+      <p class="subtitle">Extract • Generate • Create</p>
+    </header>
+
+    <div class="upload-section">
+      <div class="upload-box" id="uploadBox">
+        <input type="file" id="imageInput" accept="image/*">
+        <span class="upload-label">Drop Image Here</span>
+        <span class="upload-hint">or click to browse</span>
+        <img class="preview-image" id="previewImage" alt="Preview">
+      </div>
+
+      <div class="controls">
+        <div class="control-group">
+          <label class="control-label">Number of Colours</label>
+          <div class="range-container">
+            <input type="range" id="colorCount" min="3" max="12" value="6">
+            <span class="range-value" id="colorCountValue">6</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <button class="generate-btn" id="generateBtn" disabled>Generate Palette</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="palette-section">
+      <div class="section-header">
+        <h2 class="section-title">Palette</h2>
+        <span class="section-number" id="paletteCount">00 Colours</span>
+      </div>
+
+      <div id="paletteGrid" class="palette-grid">
+        <div class="empty-state">
+          <p>Upload an image to generate your palette</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Click any colour to copy hex code</p>
+    </footer>
+  </div>
+
+  <div class="copied-toast" id="toast">Copied!</div>
+  <canvas id="canvas"></canvas>
+
+  <script>
+    const imageInput = document.getElementById('imageInput');
+    const uploadBox = document.getElementById('uploadBox');
+    const previewImage = document.getElementById('previewImage');
+    const colorCountSlider = document.getElementById('colorCount');
+    const colorCountValue = document.getElementById('colorCountValue');
+    const generateBtn = document.getElementById('generateBtn');
+    const paletteGrid = document.getElementById('paletteGrid');
+    const paletteCount = document.getElementById('paletteCount');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const toast = document.getElementById('toast');
+
+    let currentImage = null;
+
+    colorCountSlider.addEventListener('input', (e) => {
+      colorCountValue.textContent = e.target.value;
+    });
+
+    imageInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          previewImage.src = event.target.result;
+          uploadBox.classList.add('has-image');
+          
+          currentImage = new Image();
+          currentImage.onload = () => {
+            generateBtn.disabled = false;
+          };
+          currentImage.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    generateBtn.addEventListener('click', () => {
+      if (!currentImage) return;
+      
+      const colors = extractColors(currentImage, parseInt(colorCountSlider.value));
+      displayPalette(colors);
+    });
+
+    function extractColors(image, numColors) {
+      const maxDimension = 150;
+      const scale = Math.min(maxDimension / image.width, maxDimension / image.height, 1);
+      
+      canvas.width = image.width * scale;
+      canvas.height = image.height * scale;
+      
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const pixels = [];
+      
+      for (let i = 0; i < imageData.data.length; i += 4) {
+        const r = imageData.data[i];
+        const g = imageData.data[i + 1];
+        const b = imageData.data[i + 2];
+        const a = imageData.data[i + 3];
+        
+        if (a > 128) {
+          pixels.push([r, g, b]);
+        }
+      }
+      
+      return kMeansClustering(pixels, numColors);
+    }
+
+    function kMeansClustering(pixels, k) {
+      if (pixels.length === 0) return [];
+      
+      let centroids = [];
+      const usedIndices = new Set();
+      
+      while (centroids.length < k && centroids.length < pixels.length) {
+        let idx;
+        do {
+          idx = Math.floor(Math.random() * pixels.length);
+        } while (usedIndices.has(idx));
+        usedIndices.add(idx);
+        centroids.push([...pixels[idx]]);
+      }
+      
+      for (let iteration = 0; iteration < 20; iteration++) {
+        const clusters = Array.from({ length: k }, () => []);
+        
+        for (const pixel of pixels) {
+          let minDist = Infinity;
+          let closestCentroid = 0;
+          
+          for (let i = 0; i < centroids.length; i++) {
+            const dist = colorDistance(pixel, centroids[i]);
+            if (dist < minDist) {
+              minDist = dist;
+              closestCentroid = i;
+            }
+          }
+          
+          clusters[closestCentroid].push(pixel);
+        }
+        
+        for (let i = 0; i < k; i++) {
+          if (clusters[i].length > 0) {
+            centroids[i] = [
+              Math.round(clusters[i].reduce((sum, p) => sum + p[0], 0) / clusters[i].length),
+              Math.round(clusters[i].reduce((sum, p) => sum + p[1], 0) / clusters[i].length),
+              Math.round(clusters[i].reduce((sum, p) => sum + p[2], 0) / clusters[i].length)
+            ];
+          }
+        }
+      }
+      
+      centroids.sort((a, b) => {
+        const lumA = 0.299 * a[0] + 0.587 * a[1] + 0.114 * a[2];
+        const lumB = 0.299 * b[0] + 0.587 * b[1] + 0.114 * b[2];
+        return lumB - lumA;
+      });
+      
+      return centroids.map(c => rgbToHex(c[0], c[1], c[2]));
+    }
+
+    function colorDistance(c1, c2) {
+      return Math.sqrt(
+        Math.pow(c1[0] - c2[0], 2) +
+        Math.pow(c1[1] - c2[1], 2) +
+        Math.pow(c1[2] - c2[2], 2)
+      );
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+
+    function hexToRgb(hex) {
+      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return result ? {
+        r: parseInt(result[1], 16),
+        g: parseInt(result[2], 16),
+        b: parseInt(result[3], 16)
+      } : null;
+    }
+
+    function getLuminance(hex) {
+      const rgb = hexToRgb(hex);
+      return (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+    }
+
+    function displayPalette(colors) {
+      paletteCount.textContent = `${String(colors.length).padStart(2, '0')} Colours`;
+      
+      paletteGrid.innerHTML = colors.map(color => {
+        const isDark = getLuminance(color) < 0.5;
+        return `
+          <div class="color-swatch ${isDark ? 'dark' : ''}" 
+               style="background-color: ${color}" 
+               data-color="${color}"
+               onclick="copyColor('${color}')">
+            <span class="color-hex">${color.toUpperCase()}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyColor(color) {
+      navigator.clipboard.writeText(color.toUpperCase()).then(() => {
+        toast.textContent = `Copied ${color.toUpperCase()}`;
+        toast.classList.add('show');
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
